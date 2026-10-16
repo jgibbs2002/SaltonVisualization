@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salton Sea land cover classes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #f5eedd;
+    --ink: #1d2b2f;
+    --ink-soft: #5b6a6c;
+    --line: #e2d8c0;
+    --row: #ece2c9;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--sand);
+    color: var(--ink);
+    font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 20px; }
+  .stage { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px 40px; align-items: center; }
+  .pie { position: relative; width: 100%; max-width: 440px; aspect-ratio: 1 / 1; margin: 0 auto; }
+  canvas { display: block; }
+  .side { display: flex; flex-direction: column; gap: 22px; }
+  .kicker { font-size: 14px; color: var(--ink-soft); min-height: 1.5em; }
+  .big { font-family: "Newsreader", Georgia, "Times New Roman", serif; font-weight: 500; font-size: 60px; line-height: 1.05; font-variant-numeric: lining-nums tabular-nums; }
+  .big small { font-family: "Figtree", system-ui, sans-serif; font-size: 22px; color: var(--ink-soft); margin-left: 2px; }
+  .name { font-size: 18px; font-weight: 500; display: flex; align-items: center; gap: 10px; }
+  .name i { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+  .legend { display: flex; flex-direction: column; gap: 6px; }
+  .legend button {
+    all: unset; box-sizing: border-box; cursor: pointer; width: 100%;
+    display: grid; grid-template-columns: 14px 1fr auto 62px; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 8px; font-size: 15px;
+    border: 1px solid transparent;
+  }
+  .legend button:hover { background: var(--row); }
+  .legend button[aria-pressed="true"] { background: var(--row); border-color: var(--line); font-weight: 500; }
+  .legend button:focus-visible { outline: 2px solid #0f6b7c; outline-offset: 2px; }
+  .legend .sw { width: 14px; height: 14px; border-radius: 3px; }
+  .legend .mi, .legend .pc { font-variant-numeric: tabular-nums; text-align: right; }
+  .legend .mi { color: var(--ink); }
+  .legend .pc { color: var(--ink-soft); }
+  .legend button[aria-pressed="true"] .pc { color: var(--ink); }
+  .legend .head, .legend .total { display: grid; grid-template-columns: 14px 1fr auto 62px; gap: 12px; padding: 0 12px; font-size: 13px; color: var(--ink-soft); }
+  .legend .head span:nth-child(3), .legend .head span:nth-child(4), .legend .total span:nth-child(3), .legend .total span:nth-child(4) { text-align: right; }
+  .legend .total { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; font-size: 14px; color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 500; }
+  .area { font-size: 16px; color: var(--ink-soft); margin: 2px 0 10px; font-variant-numeric: tabular-nums; }
+  .area b { color: var(--ink); font-weight: 500; font-size: 20px; }
+  .note { margin: 14px 0 0; font-size: 12px; color: var(--ink-soft); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 680px) {
+    .stage { grid-template-columns: 1fr; }
+    .wrap { padding: 14px 12px; }
+    .big { font-size: 46px; }
+    .pie { max-width: 340px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 class="sr">Salton Sea land cover classes</h1>
+  <div class="stage">
+    <div class="pie">
+      <canvas id="c" role="img" aria-label="Pie chart of Salton Sea land cover classes: exposed playa 65.08 percent (45.56 square miles), emergent vegetation 22.85 percent (16.00 square miles), mitigation 12.07 percent (8.45 square miles), out of 70.00 square miles total."></canvas>
+    </div>
+    <div class="side">
+      <div aria-live="polite">
+        <div class="kicker">Share of land cover</div>
+        <div class="big"><span id="pct">65.08</span><small>%</small></div>
+        <div class="area"><b id="mi">45.56</b> square miles</div>
+        <div class="name"><i id="dot"></i><span id="label">Exposed Playa</span></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+(function () {
+  var classes = [
+    { name: 'Exposed Playa',        value: 65.08, mi: 45.56, color: '#d9b77a', text: '#1d2b2f' },
+    { name: 'Emergent Vegetation',  value: 22.85, mi: 16.00, color: '#4f7f3a', text: '#ffffff' },
+    { name: 'Mitigation',           value: 12.07, mi: 8.45,  color: '#0f6b7c', text: '#ffffff' }
+  ];
+  var sand = '#f5eedd';
+  var active = 0;
+
+  var elPct = document.getElementById('pct'), elLabel = document.getElementById('label'), elDot = document.getElementById('dot');
+  var legend = document.getElementById('legend');
+  var buttons = [];
+
+  var head = document.createElement('div');
+  head.className = 'head';
+  head.innerHTML = '<span></span><span>Class</span><span>Sq. miles</span><span>Share</span>';
+  legend.appendChild(head);
+
+  classes.forEach(function (c, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = '<span class="sw" style="background:' + c.color + '"></span><span>' + c.name + '</span><span class="mi">' + c.mi.toFixed(2) + '</span><span class="pc">' + c.value.toFixed(2) + '%</span>';
+    b.addEventListener('click', function () { show(i); });
+    b.addEventListener('mouseenter', function () { show(i); });
+    legend.appendChild(b);
+    buttons.push(b);
+  });
+
+  var total = document.createElement('div');
+  total.className = 'total';
+  total.innerHTML = '<span></span><span>Total</span><span>70.00</span><span>100.00%</span>';
+  legend.appendChild(total);
+
+  var labelPlugin = {
+    id: 'sliceLabels',
+    afterDatasetsDraw: function (c) {
+      var ctx = c.ctx, meta = c.getDatasetMeta(0);
+      ctx.save();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      meta.data.forEach(function (arc, i) {
+        if (classes[i].value < 8) return;
+        var a = (arc.startAngle + arc.endAngle) / 2;
+        var off = arc.options.offset || 0;
+        var r = arc.outerRadius * 0.64 + off;
+        ctx.fillStyle = classes[i].text;
+        ctx.font = '500 ' + (i === active ? 19 : 17) + 'px Figtree, system-ui, sans-serif';
+        ctx.fillText(classes[i].value.toFixed(1) + '%', arc.x + Math.cos(a) * r, arc.y + Math.sin(a) * r);
+      });
+      ctx.restore();
+    }
+  };
+
+  var chart = new Chart(document.getElementById('c'), {
+    type: 'pie',
+    data: {
+      labels: classes.map(function (c) { return c.name; }),
+      datasets: [{
+        data: classes.map(function (c) { return c.value; }),
+        backgroundColor: classes.map(function (c) { return c.color; }),
+        borderColor: sand, borderWidth: 3,
+        offset: function (ctx) { return ctx.dataIndex === active ? 16 : 0; },
+        hoverOffset: 0
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 600 },
+      layout: { padding: 22 },
+      events: ['mousemove', 'touchstart', 'touchmove', 'click'],
+      onHover: function (e, els) { if (els.length && els[0].index !== active) show(els[0].index); },
+      plugins: { legend: { display: false }, tooltip: { enabled: false } }
+    },
+    plugins: [labelPlugin]
+  });
+
+  function show(i) {
+    active = i;
+    var c = classes[i];
+    elPct.textContent = c.value.toFixed(2);
+    document.getElementById('mi').textContent = c.mi.toFixed(2);
+    elLabel.textContent = c.name;
+    elDot.style.background = c.color;
+    buttons.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+    chart.update();
+  }
+
+  show(0);
+})();
+</script>
+</body>
+</html>
