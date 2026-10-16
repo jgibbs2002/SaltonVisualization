@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salton Sea surface area, 1984–2025</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #f5eedd;
+    --ink: #1d2b2f;
+    --ink-soft: #5b6a6c;
+    --water: #0f6b7c;
+    --loss: #c4552d;
+    --grid: #e2d8c0;
+    --ref: #8a7b62;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--sand);
+    color: var(--ink);
+    font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 20px 20px 14px; display: flex; flex-direction: column; min-height: 100%; }
+  .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; }
+  .yr { font-size: 14px; color: var(--ink-soft); }
+  .val { font-family: "Newsreader", Georgia, "Times New Roman", serif; font-weight: 500; font-size: 52px; line-height: 1.05; font-variant-numeric: lining-nums tabular-nums; }
+  .val small { font-family: "Figtree", system-ui, sans-serif; font-size: 18px; color: var(--ink-soft); margin-left: 4px; }
+  .delta { font-size: 15px; color: var(--ink-soft); font-variant-numeric: tabular-nums; min-height: 1.5em; }
+  .delta b { color: var(--loss); font-weight: 500; }
+  .legend { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink-soft); }
+  .legend span { display: flex; align-items: center; gap: 8px; }
+  .sw { width: 12px; height: 12px; border-radius: 2px; flex: none; }
+  .chart { position: relative; flex: 1; min-height: 300px; height: 52vh; max-height: 520px; margin-top: 14px; }
+  canvas { display: block; outline: none; }
+  canvas:focus-visible { outline: 2px solid var(--water); outline-offset: 4px; border-radius: 4px; }
+  .note { margin: 10px 0 0; font-size: 12px; color: var(--ink-soft); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 520px) { .val { font-size: 42px; } .wrap { padding: 14px 12px 10px; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 class="sr">Salton Sea surface area, 1984 to 2025</h1>
+  <div class="top">
+    <div>
+      <div class="yr" id="yr">2025</div>
+      <div class="val"><span id="val">294.8</span><small>mi²</small></div>
+      <div class="delta" id="delta"></div>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--water)"></i>Surface area of the sea</span>
+      <span><i class="sw" style="background:var(--loss);opacity:.45"></i>Area lost since 1984</span>
+    </div>
+  </div>
+
+  <div class="chart">
+    <canvas id="c" tabindex="0" role="img" aria-label="Line chart of Salton Sea surface area in square miles, falling from 368.6 in 1984 to 294.8 in 2025. Use the left and right arrow keys to move between years."></canvas>
+  </div>
+  <p class="note">Hover, tap, or use the arrow keys to read a year. No observation is available for 2012.</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+(function () {
+  var raw = {1984:368.59,1985:366.61,1986:366.8,1987:364.57,1988:365.74,1989:365.22,1990:349.56,1991:358.11,1992:356.02,1993:365.31,1994:365.64,1995:367.21,1996:366.13,1997:366.16,1998:366.74,1999:365.3,2000:364.5,2001:362.72,2002:350.93,2003:359.75,2004:359.7,2005:361.87,2006:360.79,2007:361.78,2008:356.37,2009:353.16,2010:351.26,2011:352.02,2013:345.39,2014:342.32,2015:338.64,2016:330.54,2017:331.39,2018:329.11,2019:324.12,2020:322.53,2021:318.97,2022:313.72,2023:311.14,2024:304.01,2025:294.78};
+  var years = [], data = [];
+  for (var y = 1984; y <= 2025; y++) { years.push(y); data.push(raw[y] === undefined ? null : raw[y]); }
+  var base = raw[1984];
+  var lastIdx = years.length - 1;
+  var active = lastIdx;
+
+  var water = '#0f6b7c', loss = '#c4552d', ref = '#8a7b62', grid = '#e2d8c0', soft = '#5b6a6c', ink = '#1d2b2f', sand = '#f5eedd';
+  var MINUS = '\u2212';
+
+  var elYr = document.getElementById('yr'), elVal = document.getElementById('val'), elDelta = document.getElementById('delta');
+
+  function show(i) {
+    if (data[i] === null) return;
+    active = i;
+    var v = data[i], d = v - base, p = d / base * 100;
+    elYr.textContent = years[i];
+    elVal.textContent = v.toFixed(1);
+    if (i === 0) {
+      elDelta.textContent = 'Starting point of the record';
+    } else {
+      elDelta.innerHTML = '<b>' + MINUS + Math.abs(d).toFixed(1) + ' mi² (' + MINUS + Math.abs(p).toFixed(1) + '%)</b> compared with 1984';
+    }
+    chart.draw();
+  }
+
+  var plugin = {
+    id: 'salton',
+    afterDatasetsDraw: function (c) {
+      var ctx = c.ctx, area = c.chartArea, m = c.getDatasetMeta(0), r = c.getDatasetMeta(1);
+      ctx.save();
+      var left = m.data[0].x;
+      ctx.font = '500 12px Figtree, system-ui, sans-serif';
+      ctx.fillStyle = ref; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText('1984 extent: 368.6 mi²', left + 6, r.data[0].y - 6);
+
+      var li = years.indexOf(2020), mid = (m.data[li].y + r.data[li].y) / 2;
+      ctx.fillStyle = loss; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (area.right - area.left > 420) ctx.fillText('Area lost', m.data[li].x, mid);
+
+      var pt = m.data[active];
+      if (pt) {
+        ctx.strokeStyle = ink; ctx.globalAlpha = 0.35; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(pt.x, area.top); ctx.lineTo(pt.x, area.bottom); ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = water; ctx.strokeStyle = sand; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  };
+
+  var canvas = document.getElementById('c');
+  var chart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: years,
+      datasets: [
+        { data: data, spanGaps: true, borderColor: water, borderWidth: 2.5, tension: 0.2, fill: 'origin', backgroundColor: 'rgba(15,107,124,0.16)', pointRadius: 0, pointHoverRadius: 0 },
+        { data: years.map(function () { return base; }), borderColor: ref, borderWidth: 1.25, borderDash: [5, 4], fill: '-1', backgroundColor: 'rgba(196,85,45,0.17)', pointRadius: 0, pointHoverRadius: 0 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: { duration: 700 },
+      layout: { padding: { top: 8, right: 8 } },
+      interaction: { mode: 'index', intersect: false },
+      events: ['mousemove', 'touchstart', 'touchmove', 'click'],
+      onHover: function (e, els) { if (els.length && els[0].index !== active) show(els[0].index); },
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: {
+        y: { min: 280, max: 380, grid: { color: grid }, border: { display: false },
+             ticks: { color: soft, stepSize: 20, font: { family: 'Figtree, system-ui, sans-serif', size: 12 }, padding: 6 },
+             title: { display: true, text: 'Surface area (mi²)', color: soft, font: { family: 'Figtree, system-ui, sans-serif', size: 12 } } },
+        x: { grid: { display: false }, border: { color: grid },
+             ticks: { color: soft, maxRotation: 0, autoSkip: true, maxTicksLimit: 8, font: { family: 'Figtree, system-ui, sans-serif', size: 12 } } }
+      }
+    },
+    plugins: [plugin]
+  });
+
+  canvas.addEventListener('mouseleave', function () { show(lastIdx); });
+  canvas.addEventListener('keydown', function (e) {
+    var step = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    var i = active + step;
+    if (i >= 0 && i <= lastIdx && data[i] === null) i += step;
+    if (i >= 0 && i <= lastIdx) show(i);
+  });
+
+  show(lastIdx);
+})();
+</script>
+</body>
+</html>
