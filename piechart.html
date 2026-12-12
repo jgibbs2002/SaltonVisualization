@@ -92,14 +92,14 @@
   <header>
     <div class="eyebrow">Salton Sea · Land cover</div>
     <h1>What covers the exposed lakebed?</h1>
-    <p class="sub">Of 70 square miles classified, almost two-thirds is bare playa. Select a class to see how much of the lakebed it covers and what it means.</p>
+    <p class="sub">Of 69.5 square miles classified, almost two-thirds is bare playa. Select a class to see how much of the lakebed it covers and what it means.</p>
   </header>
 
   <div class="stage">
     <div>
       <div class="pie">
-        <canvas id="c" role="img" aria-label="Donut chart of Salton Sea land cover classes: exposed playa 65.08 percent (45.56 square miles), emergent vegetation 22.85 percent (16.00 square miles), mitigation incomplete 12.07 percent (8.45 square miles), out of 70.00 square miles total."></canvas>
-        <div class="center"><div class="tot">70.00</div><div class="lbl">square miles classified</div></div>
+        <canvas id="c" role="img" aria-label="Donut chart of Salton Sea land cover classes: exposed playa 64.92 percent (45.12 square miles), emergent vegetation 22.98 percent (15.97 square miles), mitigation incomplete 12.10 percent (8.41 square miles), out of 69.51 square miles total."></canvas>
+        <div class="center"><div class="tot">69.51</div><div class="lbl">square miles classified</div></div>
       </div>
       <div class="tabs" id="tabs" role="group" aria-label="Land cover class"></div>
     </div>
@@ -111,21 +111,21 @@
     </div>
   </div>
 
-  <p class="note">Areas are in square miles and shares are percent of the 70.00 sq mi classified. Class descriptions are general summaries; edit the text in the script to match your own class definitions.</p>
+  <p class="note">Areas are in square miles and shares are percent of the 69.51 sq mi classified. Class descriptions are general summaries; edit the text in the script to match your own class definitions.</p>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 (function () {
-  var TOTAL = 70.00;
+  var TOTAL = 69.51;
   var classes = [
-    { name: 'Exposed Playa', tag: 'Bare lakebed', value: 65.08, mi: 45.56, color: '#d9b77a', text: '#1d2b2f',
+    { name: 'Exposed Playa', tag: 'Bare lakebed', value: 64.92, mi: 45.12, color: '#d9b77a', text: '#1d2b2f',
       desc: 'Lakebed that was once underwater and is now dry, bare and salt-crusted, with little or no plant cover.',
       why: 'It is the largest class by far. Dry, loose playa surface is where windblown dust can come from, so this is the area of greatest management concern.' },
-    { name: 'Emergent Vegetation', tag: 'Plants colonizing', value: 22.85, mi: 16.00, color: '#4f7f3a', text: '#ffffff',
+    { name: 'Emergent Vegetation', tag: 'Plants colonizing', value: 22.98, mi: 15.97, color: '#4f7f3a', text: '#ffffff',
       desc: 'Areas where plants have taken hold on the newly exposed lakebed, often along damp edges and channels.',
       why: 'Vegetation holds soil in place and can reduce dust, and it provides habitat. It also shows where the lakebed is stabilizing on its own.' },
-    { name: 'Mitigation - Incomplete', tag: 'In progress', value: 12.07, mi: 8.45, color: '#0f6b7c', text: '#ffffff',
+    { name: 'Mitigation - Incomplete', tag: 'In progress', value: 12.10, mi: 8.41, color: '#0f6b7c', text: '#ffffff',
       desc: 'Lakebed set aside for dust-control or habitat projects that have not yet been fully built out.',
       why: 'This class marks work that is planned or underway. As projects finish, area should move out of here and into a stabilized condition.' }
   ];
