@@ -3,19 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Salton Sea surface area, 1984–2025</title>
+<title>Salton Sea surface area, 1984–2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
 <style>
   :root {
     --sand: #f5eedd;
     --ink: #1d2b2f;
     --ink-soft: #5b6a6c;
-    --water: #0f6b7c;
-    --loss: #c4552d;
     --grid: #e2d8c0;
-    --ref: #8a7b62;
+    --landsat: #257de0;
+    --sentinel: #f47230;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
@@ -32,133 +31,216 @@
   .val { font-family: "Newsreader", Georgia, "Times New Roman", serif; font-weight: 500; font-size: 52px; line-height: 1.05; font-variant-numeric: lining-nums tabular-nums; }
   .val small { font-family: "Figtree", system-ui, sans-serif; font-size: 18px; color: var(--ink-soft); margin-left: 4px; }
   .delta { font-size: 15px; color: var(--ink-soft); font-variant-numeric: tabular-nums; min-height: 1.5em; }
-  .delta b { color: var(--loss); font-weight: 500; }
-  .legend { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink-soft); }
+  .delta b { color: var(--ink); font-weight: 600; }
+  .legend { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--ink-soft); }
   .legend span { display: flex; align-items: center; gap: 8px; }
-  .sw { width: 12px; height: 12px; border-radius: 2px; flex: none; }
-  .chart { position: relative; flex: 1; min-height: 300px; height: 52vh; max-height: 520px; margin-top: 14px; }
-  canvas { display: block; outline: none; }
-  canvas:focus-visible { outline: 2px solid var(--water); outline-offset: 4px; border-radius: 4px; }
+  .legend svg { flex: none; }
+  .chart { position: relative; flex: 1; min-height: 300px; height: 52vh; max-height: 520px; margin-top: 14px; touch-action: pan-y; }
+  .chart svg { display: block; outline: none; overflow: visible; }
+  .chart svg:focus-visible { outline: 2px solid var(--landsat); outline-offset: 4px; border-radius: 4px; }
   .note { margin: 10px 0 0; font-size: 12px; color: var(--ink-soft); }
+  .note + .note { margin-top: 4px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  @media (max-width: 520px) { .val { font-size: 42px; } .wrap { padding: 14px 12px 10px; } }
+  @media (max-width: 520px) { .val { font-size: 42px; } .wrap { padding: 14px 12px 10px; } .legend { font-size: 12px; } }
 </style>
 </head>
 <body>
 <main class="wrap">
-  <h1 class="sr">Salton Sea surface area, 1984 to 2025</h1>
+  <h1 class="sr">Salton Sea surface area, 1984 to 2026</h1>
   <div class="top">
     <div>
-      <div class="yr" id="yr">2025</div>
-      <div class="val"><span id="val">294.8</span><small>mi²</small></div>
+      <div class="yr" id="yr">March 2026 · Sentinel-2</div>
+      <div class="val"><span id="val">299.1</span><small>mi²</small></div>
       <div class="delta" id="delta"></div>
     </div>
     <div class="legend">
-      <span><i class="sw" style="background:var(--water)"></i>Surface area of the sea</span>
-      <span><i class="sw" style="background:var(--loss);opacity:.45"></i>Area lost since 1984</span>
+      <span><svg width="22" height="10" aria-hidden="true"><line x1="2" y1="5" x2="20" y2="5" stroke="#257de0" stroke-width="2" stroke-linecap="round"/></svg>Landsat 4/5 TM and 8/9 OLI (30 m), September–October</span>
+      <span><svg width="22" height="12" aria-hidden="true"><circle cx="11" cy="6" r="4.5" fill="#f47230" stroke="#f5eedd" stroke-width="1.5"/></svg>Sentinel-2 MSI (10 m), March 25, 2026</span>
+      <span><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="#5b6a6c" stroke-width="1.25" stroke-dasharray="5 3"/></svg>1984 extent (368.6 mi²)</span>
     </div>
   </div>
 
-  <div class="chart">
-    <canvas id="c" tabindex="0" role="img" aria-label="Line chart of Salton Sea surface area in square miles, falling from 368.6 in 1984 to 294.8 in 2025. Use the left and right arrow keys to move between years."></canvas>
+  <div class="chart" id="chart">
+    <svg id="svg" tabindex="0" role="img" aria-label="Line chart of Salton Sea surface area in square miles. Landsat estimates fall from 368.6 in 1984 to 294.8 in fall 2025, with no estimate for 2012. The March 2026 Sentinel-2 shoreline gives 299.1, about 69.5 square miles less than in 1984. Use the left and right arrow keys to move between years."></svg>
   </div>
-  <p class="note">Hover, tap, or use the arrow keys to read a year. No observation is available for 2012.</p>
+  <p class="note">Hover, tap, or use the arrow keys to read a year. No cloud-free Landsat scene was available for 2012, so that year is omitted.</p>
+  <p class="note">The March 2026 Sentinel-2 extent is slightly larger than the fall 2025 Landsat estimate, likely because of the time of year and Landsat's coarser 30 m resolution along the shore.</p>
+  <div class="sr" id="live" aria-live="polite"></div>
+  <table class="sr" id="table"><caption>Salton Sea surface area, 1984 to 2026</caption><thead><tr><th scope="col">Date</th><th scope="col">Source</th><th scope="col">Area (mi²)</th></tr></thead><tbody></tbody></table>
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 (function () {
-  var raw = {1984:368.59,1985:366.61,1986:366.8,1987:364.57,1988:365.74,1989:365.22,1990:349.56,1991:358.11,1992:356.02,1993:365.31,1994:365.64,1995:367.21,1996:366.13,1997:366.16,1998:366.74,1999:365.3,2000:364.5,2001:362.72,2002:350.93,2003:359.75,2004:359.7,2005:361.87,2006:360.79,2007:361.78,2008:356.37,2009:353.16,2010:351.26,2011:352.02,2013:345.39,2014:342.32,2015:338.64,2016:330.54,2017:331.39,2018:329.11,2019:324.12,2020:322.53,2021:318.97,2022:313.72,2023:311.14,2024:304.01,2025:294.78};
-  var years = [], data = [];
-  for (var y = 1984; y <= 2025; y++) { years.push(y); data.push(raw[y] === undefined ? null : raw[y]); }
-  var base = raw[1984];
-  var lastIdx = years.length - 1;
-  var active = lastIdx;
+  var NS = 'http://www.w3.org/2000/svg';
+  var LANDSAT = {1984:368.59,1985:366.61,1986:366.8,1987:364.57,1988:365.74,1989:365.22,1990:349.56,1991:358.11,1992:356.02,1993:365.31,1994:365.64,1995:367.21,1996:366.13,1997:366.16,1998:366.74,1999:365.3,2000:364.5,2001:362.72,2002:350.93,2003:359.75,2004:359.7,2005:361.87,2006:360.79,2007:361.78,2008:356.37,2009:353.16,2010:351.26,2011:352.02,2013:345.39,2014:342.32,2015:338.64,2016:330.54,2017:331.39,2018:329.11,2019:324.12,2020:322.53,2021:318.97,2022:313.72,2023:311.14,2024:304.01,2025:294.78};
+  var SENTINEL = { t: 2026.23, v: 299.09 };
+  var BASE = LANDSAT[1984];
+  var COL = { landsat: '#257de0', sentinel: '#f47230', ink: '#1d2b2f', soft: '#5b6a6c', grid: '#e2d8c0', sand: '#f5eedd' };
+  var FONT = 'Figtree, system-ui, -apple-system, "Segoe UI", sans-serif';
+  var MINUS = '−';
+  var T0 = 1983.5, T1 = 2026.6, V0 = 280, V1 = 380;
 
-  var water = '#0f6b7c', loss = '#c4552d', ref = '#8a7b62', grid = '#e2d8c0', soft = '#5b6a6c', ink = '#1d2b2f', sand = '#f5eedd';
-  var MINUS = '\u2212';
+  var pts = [];
+  for (var y = 1984; y <= 2025; y++) {
+    if (LANDSAT[y] !== undefined) pts.push({ t: y, v: LANDSAT[y], kind: 'landsat', when: String(y), label: y + ' · Landsat (September–October)' });
+  }
+  pts.push({ t: SENTINEL.t, v: SENTINEL.v, kind: 'sentinel', when: 'March 2026', label: 'March 2026 · Sentinel-2' });
+  var DEFAULT = pts.length - 1;
+  var active = DEFAULT;
 
-  var elYr = document.getElementById('yr'), elVal = document.getElementById('val'), elDelta = document.getElementById('delta');
+  var box = document.getElementById('chart');
+  var svg = document.getElementById('svg');
+  var elYr = document.getElementById('yr'), elVal = document.getElementById('val'), elDelta = document.getElementById('delta'), elLive = document.getElementById('live');
+  var X, Y, x0, x1, yT, yB, hl, drawn = false;
 
-  function show(i) {
-    if (data[i] === null) return;
+  var tbody = document.querySelector('#table tbody');
+  pts.forEach(function (p) {
+    var tr = document.createElement('tr');
+    [p.when, p.kind === 'landsat' ? 'Landsat' : 'Sentinel-2', p.v.toFixed(2)].forEach(function (s) { var td = document.createElement('td'); td.textContent = s; tr.appendChild(td); });
+    tbody.appendChild(tr);
+  });
+
+  function el(parent, tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    parent.appendChild(e);
+    return e;
+  }
+
+  function linePath(list) {
+    return list.map(function (p, i) { return (i ? 'L' : 'M') + X(p.t).toFixed(2) + ' ' + Y(p.v).toFixed(2); }).join(' ');
+  }
+
+  function draw() {
+    var W = box.clientWidth, H = box.clientHeight;
+    if (!W || !H) return;
+    var narrow = W < 520;
+    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.setAttribute('font-family', FONT);
+
+    x0 = 48; x1 = W - (narrow ? 72 : 88); yT = 10; yB = H - 26;
+    X = function (t) { return x0 + (t - T0) / (T1 - T0) * (x1 - x0); };
+    Y = function (v) { return yB - (v - V0) / (V1 - V0) * (yB - yT); };
+    var fs = narrow ? 11 : 12;
+
+    for (var v = V0; v <= V1; v += 20) {
+      el(svg, 'line', { x1: x0, x2: x1, y1: Y(v), y2: Y(v), stroke: COL.grid, 'stroke-width': 1 });
+      el(svg, 'text', { x: x0 - 8, y: Y(v) + 4, 'font-size': fs, fill: COL.soft, 'text-anchor': 'end' }, v);
+    }
+    el(svg, 'text', { transform: 'translate(11,' + ((yT + yB) / 2) + ') rotate(-90)', 'font-size': fs, fill: COL.soft, 'text-anchor': 'middle' }, 'Surface area (mi²)');
+    var step = narrow ? 10 : 5;
+    for (var yr = narrow ? 1990 : 1985; yr <= 2025; yr += step) {
+      el(svg, 'text', { x: X(yr), y: yB + 19, 'font-size': fs, fill: COL.soft, 'text-anchor': 'middle' }, yr);
+    }
+
+    var gx = x1 + 8;
+    el(svg, 'line', { x1: x0, x2: x1, y1: Y(BASE), y2: Y(BASE), stroke: COL.soft, 'stroke-width': 1.25, 'stroke-dasharray': '5 4' });
+    el(svg, 'text', { x: gx, y: Y(BASE) - 3, 'font-size': fs, fill: COL.soft }, '1984 extent');
+    el(svg, 'text', { x: gx, y: Y(BASE) + fs + 1, 'font-size': fs, fill: COL.ink, 'font-weight': 600 }, '368.6');
+
+    var plot = el(svg, 'g', {});
+    var clip = null;
+    if (!drawn && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var defs = el(svg, 'defs', {});
+      var cp = el(defs, 'clipPath', { id: 'reveal' });
+      clip = el(cp, 'rect', { x: 0, y: 0, width: x0, height: H });
+      plot.setAttribute('clip-path', 'url(#reveal)');
+    }
+    var pre = pts.filter(function (p) { return p.kind === 'landsat' && p.t <= 2011; });
+    var post = pts.filter(function (p) { return p.kind === 'landsat' && p.t >= 2013; });
+    el(plot, 'path', { d: linePath(pre) + ' ' + linePath(post), fill: 'none', stroke: COL.landsat, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+
+    var last = post[post.length - 1], lx = X(last.t), ly = Y(last.v);
+    var sx = X(SENTINEL.t), sy = Y(SENTINEL.v);
+    el(plot, 'circle', { cx: lx, cy: ly, r: 4, fill: COL.landsat, stroke: COL.sand, 'stroke-width': 2 });
+    el(plot, 'circle', { cx: sx, cy: sy, r: 5, fill: COL.sentinel, stroke: COL.sand, 'stroke-width': 2 });
+
+    el(plot, 'line', { x1: sx + 4, y1: sy - 4, x2: gx - 2, y2: sy - 14, stroke: COL.soft, 'stroke-width': 0.75 });
+    el(plot, 'text', { x: gx, y: sy - fs - 10, 'font-size': fs + 1, fill: COL.ink, 'font-weight': 600 }, '299.1');
+    el(plot, 'text', { x: gx, y: sy - 8, 'font-size': fs, fill: COL.soft }, 'March 2026');
+    el(plot, 'line', { x1: lx + 4, y1: ly + 4, x2: gx - 2, y2: ly + 14, stroke: COL.soft, 'stroke-width': 0.75 });
+    el(plot, 'text', { x: gx, y: ly + fs + 10, 'font-size': fs + 1, fill: COL.ink, 'font-weight': 600 }, '294.8');
+    el(plot, 'text', { x: gx, y: ly + 2 * fs + 12, 'font-size': fs, fill: COL.soft }, 'fall 2025');
+
+    hl = el(svg, 'g', { 'pointer-events': 'none' });
+    el(svg, 'rect', { x: 0, y: 0, width: W, height: H, fill: 'transparent' });
+
+    if (clip) {
+      var start = null, full = W;
+      var tick = function (ts) {
+        if (start === null) start = ts;
+        var k = Math.min(1, (ts - start) / 900), e = 1 - Math.pow(1 - k, 3);
+        clip.setAttribute('width', x0 + (full - x0) * e);
+        if (k < 1) requestAnimationFrame(tick); else plot.removeAttribute('clip-path');
+      };
+      requestAnimationFrame(tick);
+    }
+    drawn = true;
+    highlight();
+  }
+
+  function highlight() {
+    if (!hl) return;
+    while (hl.firstChild) hl.removeChild(hl.firstChild);
+    var p = pts[active], px = X(p.t), py = Y(p.v);
+    el(hl, 'line', { x1: px, x2: px, y1: yT, y2: yB, stroke: COL.ink, 'stroke-opacity': 0.35, 'stroke-width': 1 });
+    el(hl, 'circle', { cx: px, cy: py, r: 6.5, fill: p.kind === 'landsat' ? COL.landsat : COL.sentinel, stroke: COL.sand, 'stroke-width': 2.5 });
+  }
+
+  function show(i, announce) {
     active = i;
-    var v = data[i], d = v - base, p = d / base * 100;
-    elYr.textContent = years[i];
-    elVal.textContent = v.toFixed(1);
+    var p = pts[i], d = BASE - p.v, pct = d / BASE * 100;
+    elYr.textContent = p.label;
+    elVal.textContent = p.v.toFixed(1);
+    elDelta.textContent = '';
     if (i === 0) {
       elDelta.textContent = 'Starting point of the record';
     } else {
-      elDelta.innerHTML = '<b>' + MINUS + Math.abs(d).toFixed(1) + ' mi² (' + MINUS + Math.abs(p).toFixed(1) + '%)</b> compared with 1984';
+      var b = document.createElement('b');
+      b.textContent = MINUS + d.toFixed(1) + ' mi² (' + MINUS + pct.toFixed(1) + '%)';
+      elDelta.appendChild(b);
+      elDelta.appendChild(document.createTextNode(' compared with 1984'));
     }
-    chart.draw();
+    if (announce) elLive.textContent = p.label + ': ' + p.v.toFixed(1) + ' square miles. ' + (i === 0 ? '' : elDelta.textContent + '.');
+    highlight();
   }
 
-  var plugin = {
-    id: 'salton',
-    afterDatasetsDraw: function (c) {
-      var ctx = c.ctx, area = c.chartArea, m = c.getDatasetMeta(0), r = c.getDatasetMeta(1);
-      ctx.save();
-      var left = m.data[0].x;
-      ctx.font = '500 12px Figtree, system-ui, sans-serif';
-      ctx.fillStyle = ref; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-      ctx.fillText('1984 extent: 368.6 mi²', left + 6, r.data[0].y - 6);
-
-      var li = years.indexOf(2020), mid = (m.data[li].y + r.data[li].y) / 2;
-      ctx.fillStyle = loss; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      if (area.right - area.left > 420) ctx.fillText('Area lost', m.data[li].x, mid);
-
-      var pt = m.data[active];
-      if (pt) {
-        ctx.strokeStyle = ink; ctx.globalAlpha = 0.35; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(pt.x, area.top); ctx.lineTo(pt.x, area.bottom); ctx.stroke();
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = water; ctx.strokeStyle = sand; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      }
-      ctx.restore();
+  function nearest(clientX) {
+    var r = svg.getBoundingClientRect(), px = clientX - r.left, best = 0, bd = Infinity;
+    for (var i = 0; i < pts.length; i++) {
+      var dd = Math.abs(X(pts[i].t) - px);
+      if (dd < bd) { bd = dd; best = i; }
     }
-  };
+    return best;
+  }
 
-  var canvas = document.getElementById('c');
-  var chart = new Chart(canvas, {
-    type: 'line',
-    data: {
-      labels: years,
-      datasets: [
-        { data: data, spanGaps: true, borderColor: water, borderWidth: 2.5, tension: 0.2, fill: 'origin', backgroundColor: 'rgba(15,107,124,0.16)', pointRadius: 0, pointHoverRadius: 0 },
-        { data: years.map(function () { return base; }), borderColor: ref, borderWidth: 1.25, borderDash: [5, 4], fill: '-1', backgroundColor: 'rgba(196,85,45,0.17)', pointRadius: 0, pointHoverRadius: 0 }
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false, animation: { duration: 700 },
-      layout: { padding: { top: 8, right: 8 } },
-      interaction: { mode: 'index', intersect: false },
-      events: ['mousemove', 'touchstart', 'touchmove', 'click'],
-      onHover: function (e, els) { if (els.length && els[0].index !== active) show(els[0].index); },
-      plugins: { legend: { display: false }, tooltip: { enabled: false } },
-      scales: {
-        y: { min: 280, max: 380, grid: { color: grid }, border: { display: false },
-             ticks: { color: soft, stepSize: 20, font: { family: 'Figtree, system-ui, sans-serif', size: 12 }, padding: 6 },
-             title: { display: true, text: 'Surface area (mi²)', color: soft, font: { family: 'Figtree, system-ui, sans-serif', size: 12 } } },
-        x: { grid: { display: false }, border: { color: grid },
-             ticks: { color: soft, maxRotation: 0, autoSkip: true, maxTicksLimit: 8, font: { family: 'Figtree, system-ui, sans-serif', size: 12 } } }
-      }
-    },
-    plugins: [plugin]
-  });
-
-  canvas.addEventListener('mouseleave', function () { show(lastIdx); });
-  canvas.addEventListener('keydown', function (e) {
-    var step = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
-    if (!step) return;
+  svg.addEventListener('pointermove', function (e) { var i = nearest(e.clientX); if (i !== active) show(i); });
+  svg.addEventListener('pointerdown', function (e) { show(nearest(e.clientX)); });
+  svg.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') show(DEFAULT); });
+  svg.addEventListener('keydown', function (e) {
+    var i = active;
+    if (e.key === 'ArrowLeft') i = Math.max(0, active - 1);
+    else if (e.key === 'ArrowRight') i = Math.min(pts.length - 1, active + 1);
+    else if (e.key === 'Home') i = 0;
+    else if (e.key === 'End') i = pts.length - 1;
+    else return;
     e.preventDefault();
-    var i = active + step;
-    if (i >= 0 && i <= lastIdx && data[i] === null) i += step;
-    if (i >= 0 && i <= lastIdx) show(i);
+    show(i, true);
   });
 
-  show(lastIdx);
+  var lastSize = '';
+  function redraw() {
+    var size = box.clientWidth + 'x' + box.clientHeight;
+    if (size === lastSize) return;
+    lastSize = size;
+    draw();
+  }
+  if (window.ResizeObserver) new ResizeObserver(redraw).observe(box);
+  else window.addEventListener('resize', redraw);
+  redraw();
+  show(DEFAULT);
 })();
 </script>
 </body>
